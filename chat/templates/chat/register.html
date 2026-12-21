@@ -1,0 +1,22 @@
+{% extends "chat/base.html" %}
+{% load static %}
+{% block content %}
+<div class="auth-card">
+  <img src="{% static 'img/mrlogo.png' %}" alt="MR Chat App" class="auth-logo">
+  <h1>Create account</h1>
+  <p class="auth-sub">Join {{ app_name }} in seconds</p>
+  {% for e in errors %}<div class="alert">{{ e }}</div>{% endfor %}
+  <form method="post" id="authForm" novalidate>
+    {% csrf_token %}
+    <label>Full name <input type="text" name="full_name" value="{{ v.full_name }}" maxlength="100" required></label>
+    <label>Username <input type="text" name="username" value="{{ v.username }}" maxlength="30" autocomplete="username" required></label>
+    <label>Email <input type="email" name="email" value="{{ v.email }}" maxlength="100" autocomplete="email" required></label>
+    <label>Phone number <input type="tel" name="phone_number" value="{{ v.phone_number }}" maxlength="32" autocomplete="tel" inputmode="tel" placeholder="+919876543210" required></label>
+    <label>Password <input type="password" name="password" minlength="6" autocomplete="new-password" required></label>
+    <label>Confirm password <input type="password" name="password2" minlength="6" autocomplete="new-password" required></label>
+    <button type="submit" class="btn-primary">Register</button>
+  </form>
+  <p class="auth-foot">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/auth.js' %}"></script>{% endblock %}

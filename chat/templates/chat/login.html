@@ -1,0 +1,25 @@
+{% extends "chat/base.html" %}
+{% load static %}
+{% block content %}
+<div class="auth-card login-card">
+  <img src="{% static 'img/mrlogo.png' %}" alt="MR Chat App" class="auth-logo login-logo">
+  <h1>{{ app_name }}</h1>
+  <p class="login-motto" aria-label="Connect, chat, and collaborate">
+    <span>Connect</span><i aria-hidden="true">•</i><span>Chat</span><i aria-hidden="true">•</i><span>Collaborate</span>
+  </p>
+  <p class="auth-sub">Stay close to the people who matter.</p>
+  {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+  <form method="post" id="authForm" novalidate>
+    {% csrf_token %}
+    <label>Username or email
+      <input type="text" name="identity" value="{{ ident }}" autocomplete="username" required>
+    </label>
+    <label>Password
+      <input type="password" name="password" autocomplete="current-password" required>
+    </label>
+    <button type="submit" class="btn-primary">Log in</button>
+  </form>
+  <p class="auth-foot">New here? <a href="{% url 'register' %}">Create an account</a></p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/auth.js' %}"></script>{% endblock %}

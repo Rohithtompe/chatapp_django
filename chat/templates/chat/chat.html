@@ -1,0 +1,80 @@
+{% extends "chat/base.html" %}
+{% load static %}
+{% block content %}
+<div id="app" class="app" data-me="{{ me.id }}" data-name="{{ me.full_name }}" data-csrf="{{ csrf_token }}" data-logout="{{ logout_token }}" data-tab="{{ initial_tab }}">
+
+  <aside id="sidebar" class="sidebar">
+    <div class="sb-header">
+      <img class="avatar" src="{{ me_avatar }}" alt="">
+      <div class="sb-me"><strong>{{ me.full_name }}</strong><small>@{{ me.username }}</small></div>
+      <div class="menu-wrap">
+        <button id="menuBtn" class="icon-btn" title="Menu" aria-label="Menu">&#8942;</button>
+        <div id="menuDrop" class="dropdown hidden">
+          <a href="{% url 'profile' %}">Profile</a>
+          <a href="{% url 'logout' %}?t={{ logout_token|urlencode }}">Logout</a>
+        </div>
+      </div>
+    </div>
+    <div class="sb-tabs">
+      <button id="tabChats" class="on" type="button">Chats</button>
+      <button id="tabStatus" type="button">Status <span id="statusBadge" class="badge hidden"></span></button>
+    </div>
+    <div class="sb-search">
+      <input id="searchInput" type="search" placeholder="Search chats or find people" autocomplete="off">
+      <button id="newChatBtn" class="btn-new" title="New chat or group">+ New</button>
+    </div>
+    <div id="chatList" class="chat-list"></div>
+    <div id="userResults" class="chat-list user-results hidden"></div>
+    <div id="statusPanel" class="chat-list status-panel hidden"></div>
+    <div id="callsPanel" class="chat-list calls-panel hidden"></div>
+    {% include "chat/mobile_nav.html" with active_page="chats" %}
+  </aside>
+
+  <main id="chatMain" class="chat-main">
+    <div id="emptyState" class="empty-state">
+      <img src="{% static 'img/mrlogo.png' %}" alt="">
+      <h2>{{ app_name }}</h2>
+      <p>Select a chat to start messaging</p>
+    </div>
+
+    <section id="chatView" class="chat-view hidden">
+      <header class="chat-header">
+        <div id="headerClick" class="header-click">
+          <img id="chAvatar" class="avatar" src="{% static 'img/default-avatar.png' %}" alt="">
+          <div class="ch-text"><strong id="chName"></strong><small id="chStatus"></small></div>
+        </div>
+        <button id="infoBtn" class="icon-btn" title="Chat info" aria-label="Info">&#9432;</button>
+        <div id="selectionToolbar" class="selection-toolbar hidden"></div>
+      </header>
+
+      <div id="messages" class="messages"></div>
+      <div id="typingRow" class="typing-row hidden"></div>
+
+      <div id="replyBar" class="compose-bar hidden"></div>
+      <div id="filePreview" class="compose-bar hidden"></div>
+      <div id="emojiPanel" class="emoji-panel hidden"></div>
+
+      <footer class="input-bar">
+        <button id="emojiBtn" class="icon-btn" title="Emoji" aria-label="Emoji">&#128578;</button>
+        <button id="fileBtn" class="icon-btn" title="Attach file" aria-label="Attach">&#128206;</button>
+        <input id="fileInput" type="file" class="hidden" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.txt" multiple>
+        <textarea id="msgInput" rows="1" placeholder="Type a message" maxlength="5000"></textarea>
+        <button id="sendBtn" class="send-btn" title="Send" aria-label="Send">&#10148;</button>
+      </footer>
+    </section>
+  </main>
+
+  <aside id="infoPanel" class="info-panel hidden"></aside>
+</div>
+
+<div id="modalRoot"></div>
+<div id="ctxMenu" class="ctx-menu hidden"></div>
+<div id="lightbox" class="lightbox hidden"><button class="lb-close" aria-label="Close">&times;</button><img alt=""></div>
+<div id="toasts" class="toasts"></div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/ui.js' %}"></script>
+<script src="{% static 'js/chat.js' %}?v=group-icon-1"></script>
+<script src="{% static 'js/status.js' %}?v=phone-calls-1"></script>
+<script src="{% static 'js/calls.js' %}?v=phone-calls-1"></script>
+{% endblock %}

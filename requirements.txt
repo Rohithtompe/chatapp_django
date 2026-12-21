@@ -1,0 +1,6 @@
+# Django 5.1+ needs MariaDB 10.5+. XAMPP ships MariaDB 10.4, so stay below 5.1
+# (use Python 3.10 - 3.12 for this pin).
+Django>=5.0,<5.1
+PyMySQL>=1.1
+bcrypt>=4.0
+tzdata>=2024.1
