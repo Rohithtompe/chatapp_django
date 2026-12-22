@@ -1,11 +1,11 @@
-"""ChatApp (Django) settings - edit the DB_* values below (or set environment variables)."""
+"""ChatApp (Django) settings - Render free demo deployment."""
 import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-change-this-key-before-production')
-DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
+DEBUG = os.environ.get('DJANGO_DEBUG', '0') == '1'   # default OFF for Render; run locally with DJANGO_DEBUG=1
 ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', '*').split(',')
 
 APP_NAME = 'MR Chat App'
@@ -17,6 +17,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',   # serves static files on Render
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -38,20 +39,7 @@ TEMPLATES = [{
     },
 }]
 
-# ---- Database: same MySQL / MariaDB database the PHP version used (XAMPP defaults) ----
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.mysql',
-#         'NAME': os.environ.get('DB_NAME', 'chatappstatus'),
-#         'USER': os.environ.get('DB_USER', 'root'),
-#         'PASSWORD': os.environ.get('DB_PASS', ''),
-#         'HOST': os.environ.get('DB_HOST', '127.0.0.1'),
-#         'PORT': os.environ.get('DB_PORT', '3306'),
-#         'OPTIONS': {'charset': 'utf8mb4'},
-#     }
-# }
-
-
+# ---- Database: SQLite (fine for demo; data resets on Render restart/redeploy) ----
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -59,28 +47,35 @@ DATABASES = {
     }
 }
 
-
 DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 
-# ---- Time: naive local time, exactly like PHP + MySQL NOW() ----
+# ---- Time ----
 USE_TZ = False
 TIME_ZONE = os.environ.get('DJANGO_TIME_ZONE', 'Asia/Kolkata')
 USE_I18N = False
 
-# ---- Sessions: file based (no django_session table / migrations needed) ----
+# ---- Sessions: file based ----
 SESSION_ENGINE = 'django.contrib.sessions.backends.file'
 SESSION_FILE_PATH = str(BASE_DIR / 'sessions')
 os.makedirs(SESSION_FILE_PATH, exist_ok=True)
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = 'Lax'
 
-# ---- CSRF: the JS sends the token in the X-CSRF-Token header (same as the PHP version) ----
+# ---- CSRF ----
 CSRF_HEADER_NAME = 'HTTP_X_CSRF_TOKEN'
 CSRF_FAILURE_VIEW = 'chat.views.csrf_failure'
+CSRF_TRUSTED_ORIGINS = (
+    [f"https://{os.environ['RENDER_EXTERNAL_HOSTNAME']}"]
+    if 'RENDER_EXTERNAL_HOSTNAME' in os.environ
+    else []
+)
 
 # ---- Static + uploaded files ----
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'  # <-- no manifest, no 500
+WHITENOISE_MANIFEST_STRICT = False                                        # <-- extra safety
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
